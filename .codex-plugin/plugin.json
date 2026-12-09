@@ -1,7 +1,7 @@
 {
   "name": "alteryx-agent-toolkit",
   "version": "1.0.0",
-  "description": "Companion toolkit to the official Alteryx skills/plugin (alteryx/skills) and Alteryx MCP server. Leverages official Alteryx skills and MCP toolsets to build executive-ready, portable demonstration suites, standalone .yxmc macros, distributable .yxi macro and Platform SDK v2 tool installers, branded .yxtd workflow templates, and Alteryx Brand-compliant visual and written assets.",
+  "description": "Companion toolkit to the official Alteryx skills/plugin (alteryx/skills) and Alteryx MCP server. Leverages official Alteryx skills and MCP toolsets to build clean, brand-compliant standalone .yxmd workflows, executive-ready portable demonstration suites, standalone .yxmc macros, distributable .yxi macro and Platform SDK v2 tool installers, branded .yxtd workflow templates, and Alteryx Brand-compliant visual and written assets.",
   "author": {
     "name": "Florian CARRIER",
     "url": "https://github.com/Akaizoku/alteryx-agent-toolkit"
@@ -30,8 +30,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Alteryx Agent Toolkit",
-    "shortDescription": "Companion to the official Alteryx plugin & MCP server for demos, macros, SDK v2 tools, and templates",
-    "longDescription": "Companion toolkit to the official Alteryx skills/plugin (alteryx/skills) and Alteryx MCP server. Leverages official Alteryx skills and MCP toolsets to equip AI agents to build executive-ready, 100% portable demonstration suites, author and package standalone .yxmc macros and Platform SDK v2 custom tools as verified .yxi installers, generate branded .yxtd workflow templates, and apply official Alteryx Brand Guidelines.",
+    "shortDescription": "Companion to the official Alteryx plugin & MCP server for workflows, demos, macros, SDK v2 tools, and templates",
+    "longDescription": "Companion toolkit to the official Alteryx skills/plugin (alteryx/skills) and Alteryx MCP server. Leverages official Alteryx skills and MCP toolsets to equip AI agents to build clean, brand-compliant standalone .yxmd workflows, executive-ready 100% portable demonstration suites, author and package standalone .yxmc macros and Platform SDK v2 custom tools as verified .yxi installers, generate branded .yxtd workflow templates, and apply official Alteryx Brand Guidelines.",
     "developerName": "Florian CARRIER",
     "category": "Productivity",
     "capabilities": [
@@ -40,7 +40,8 @@
     ],
     "websiteURL": "https://github.com/Akaizoku/alteryx-agent-toolkit",
     "defaultPrompt": [
-      "Build a complete Alteryx executive demo suite from context.md, a customer brief, or a generic domain/use-case brief in the prompt following the Alteryx Demo Builder structure",
+      "Build a clean, brand-compliant standalone Alteryx workflow (.yxmd) with uniform stage containers, forward-only wires, exception warnings, and automated verification",
+      "Build a complete Alteryx executive demo suite from context.md, a company brief, or a generic domain/use-case brief in the prompt following the Alteryx Demo Builder structure",
       "Build and package a standalone Alteryx macro (.yxmc) as a distributable .yxi Tool Installer",
       "Build and package a custom Alteryx Platform SDK v2 tool (Python SDK v2 + React UI SDK) as a verified .yxi installer",
       "Generate a custom .yxtd workflow template following Alteryx Brand Guidelines"

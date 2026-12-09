@@ -1,6 +1,6 @@
-# Explorer Box UI, External Launcher & Interactive HTML5 Report Standards
+# Explorer Box UI, External Launcher & Interactive HTML Report Standards
 
-Rules for building IE11-safe Explorer Box pages (`overview.html`, `summary.html`), the zero-flash `alteryx-chrome:` launcher, and natively generated interactive HTML5 executive reports.
+Rules for building IE11-safe Explorer Box pages (`overview.html`, `summary.html`), the zero-flash `alteryx-chrome:` launcher, and natively generated interactive HTML executive reports.
 
 ## 1. Explorer Box (`IE11` / Trident) Compatibility
 
@@ -35,7 +35,7 @@ window.onresize = fitToBox;
 - **Crisp Logos in IE11:**
   - Pre-render raster PNG wordmarks at exact **1:1 display pixel dimensions** (e.g., `assets/alteryx-wordmark-snow.png` at `101×30 px` using `.NET` `HighQualityBicubic` resampling).
   - Lock explicit `width="101" height="30"` attributes and `-ms-interpolation-mode: bicubic;` so IE11 never performs pixelated downscaling.
-  - *Customer-branded demos only:* embed the client emblem as clean inline `<svg>` (`assets/<client>-icon.svg`). Omit completely for generic demos.
+  - *Company-branded demos only:* embed the company emblem as clean inline `<svg>` (`assets/<client>-icon.svg`). Omit completely for generic demos.
 
 ## 2. Overview Page (`overview.html`) Layout
 
@@ -45,8 +45,8 @@ Rendered inside `<Suite> Demo Overview.yxmd` at **`width="1200" height="1092"`**
   - Dark `Slate #1E1E1E` background, **`5px 45° Sunrise` (`#FFC500` → `#F569FF`) top strip**, **`4px Ocean #006FE5` bottom border**.
   - **Left column:** `Alteryx in Action` title + intentional **2-line subtitle** (`<br />`).
   - **Right column (`.hero-right-stack`):**
-    - *Customer-branded demos:* Top-aligned `alteryx | [Client Emblem] Client Name` lockup directly above an evergreen `Executive Briefing` card (`width: 100%` so it matches the exact width of the logo lockup).
-    - *Generic demos (no customer specified):* Top-aligned monochrome `alteryx` wordmark (optionally `alteryx | <Domain>` text lockup — no customer logo or customer name) directly above an evergreen `Executive Briefing` (or `<Domain> Showcase`) card.
+    - *Company-branded demos:* Top-aligned `alteryx | [Client Emblem] Client Name` lockup directly above an evergreen `Executive Briefing` card (`width: 100%` so it matches the exact width of the logo lockup).
+    - *Generic demos (no company specified):* Top-aligned monochrome `alteryx` wordmark (optionally `alteryx | <Domain>` text lockup — no company logo or company name) directly above an evergreen `Executive Briefing` (or `<Domain> Showcase`) card.
     - Never hardcode a session date.
 - **Value Section:** Concise audience-facing headline + value copy (emphasizing **Alteryx One** platform governance, automation, and controls — uniting **flexibility** through the **Designer business-friendly interface** with a **secure production platform**; **never** mentioning *"end user compute"* / *"end-user compute"* / *"EUC"*) + callout box + 3-column (`display: table`) value pillars. Never include internal presenter labels (`"Platform Positioning:"`) or instructions (`"Click any card to open…"`).
 - **Workflow Cards:**
@@ -116,16 +116,16 @@ Store relative paths in `data-rel="..."` (with relative `href` fallback) and rew
 - Register per-user `HKCU\Software\Classes\alteryx-chrome` and `HKCU\Software\Microsoft\Internet Explorer\ProtocolExecute\alteryx-chrome\WarnOnOpen = 0` via [../scripts/Register-AlteryxChromeProtocol.ps1](../scripts/Register-AlteryxChromeProtocol.ps1) (supports `-Uninstall`, requires no admin rights).
 - Document the setup and uninstall steps in `scripts/EXPLORER_BOX_CHROME_LAUNCHER.md`.
 
-## 5. Interactive HTML5 Executive Report Standards
+## 5. Interactive HTML Executive Report Standards
 
-Every generated interactive HTML5 report (`<Use Case Title>/data/output/<Interactive_Report>.html`) runs in modern Chrome (modern CSS Grid/Flexbox allowed here). Generate it using the **HTML Report** (`alteryx-html-report`, `HTMLReport_*`) custom tool in **Custom HTML Template mode** (`.\data\template\report_shell.html` with `{{JSON_DATA}}` and optional `{{REPORT_TITLE}}`, `{{GENERATED_AT}}`, `{{ROW_COUNT}}`, `{{COLUMN_COUNT}}`, `{{GROUP_VALUE}}`) whenever installed locally (falling back to the native `\0` pipeline only if `HTMLReport` is not installed). Every report must satisfy all of these standards:
+Every generated interactive HTML report (`<Use Case Title>/data/output/<Interactive_Report>.html`) runs in modern Chrome (modern CSS Grid/Flexbox allowed here). Generate it using the **HTML Report** (`alteryx-html-report`, `HTMLReport_*`) custom tool in **Custom HTML Template mode** (`.\data\template\report_shell.html` with `{{JSON_DATA}}` and optional `{{REPORT_TITLE}}`, `{{GENERATED_AT}}`, `{{ROW_COUNT}}`, `{{COLUMN_COUNT}}`, `{{GROUP_VALUE}}`) whenever installed locally (falling back to the native `\0` pipeline only if `HTMLReport` is not installed). Every report must satisfy all of these standards:
 
 - **100% Offline-Safe:** Zero external CDN dependencies (no Google Fonts CDN, no Chart.js CDN, no external CSS/JS URLs).
 - **Standardized Header:** Matches `overview.html`:
   - `5px 45° Sunrise` top strip (`#FFC500` → `#F569FF`)
   - Dark `Slate #1E1E1E` header bar with `4px Ocean #006FE5` bottom accent
   - Self-contained embedded base64 monochrome Snow `alteryx` wordmark
-  - *Customer-branded demos:* inline client emblem `<svg>` and simplified client name next to the wordmark; *generic demos:* omit client emblem and name completely (pure `alteryx` wordmark)
+  - *Company-branded demos:* inline company emblem `<svg>` and simplified company name next to the wordmark; *generic demos:* omit company emblem and name completely (pure `alteryx` wordmark)
   - Domain pill and **Print / Save PDF** button (`window.print()`)
 - **Single Report-Wide Currency Indicator:**
   - Display **`All figures in EUR`** (or target currency) **once** in the hero badge strip.

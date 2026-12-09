@@ -54,11 +54,11 @@
     Optional tagline rendered in a brand text lockup (separated by a pipe '|') to the right of the wordmark.
 
 .PARAMETER ClientLogoPath
-    Optional path to a transparent PNG (or raster image) customer logo/emblem rendered to the right of the '|'
+    Optional path to a transparent PNG (or raster image) company logo/emblem rendered to the right of the '|'
     divider in the 1920x96 banner (paired with -Tagline to produce the 'alteryx | [Logo] Client Name' lockup).
 
 .PARAMETER TintClientLogo
-    When specified alongside -ClientLogoPath, tints non-transparent pixels of the customer logo to match the
+    When specified alongside -ClientLogoPath, tints non-transparent pixels of the company logo to match the
     banner's monochrome wordmark color (Snow #FFFFFF on dark theme, Slate #1E1E1E on light theme).
 
 .PARAMETER Stages
@@ -519,7 +519,7 @@ if ($Layout -eq "standard") {
     </Node>
 "@)
 
-    # Calculate 8px-aligned stage containers across 1200px total width with 24px (3*8px) gutters
+    # Calculate stage containers across 1200px total width with 12px (1 grid space) gutters
     $stageSpecs = @()
     if ($Stages.Count -eq 5 -and
         $Stages[0] -eq "Data input" -and
@@ -527,27 +527,27 @@ if ($Layout -eq "standard") {
         $Stages[2] -eq "Data transformation" -and
         $Stages[3] -eq "Data formatting" -and
         $Stages[4] -eq "Data output") {
-        # Canonical 5-stage Alteryx workflow layout snapped to 8px modular grid:
-        # 168 + 24 + 288 + 24 + 272 + 24 + 208 + 24 + 168 = 1200px
+        # Canonical 5-stage Alteryx workflow layout with 12px gutters:
+        # 176 + 12 + 300 + 12 + 284 + 12 + 216 + 12 + 176 = 1200px
         $stageSpecs = @(
-            @{ ToolID = 4;  Child1 = 5;  Child2 = 6;  Caption = "Data input";          Annotation = "Data ingestion";      X = 56;   Y = 216; W = 168; H = 376 },
-            @{ ToolID = 9;  Child1 = 7;  Child2 = 8;  Caption = "Data preparation";    Annotation = "Data preparation";    X = 248;  Y = 216; W = 288; H = 376 },
-            @{ ToolID = 12; Child1 = 10; Child2 = 11; Caption = "Data formatting";     Annotation = "Data formatting";     X = 856;  Y = 216; W = 208; H = 376 },
-            @{ ToolID = 15; Child1 = 13; Child2 = 14; Caption = "Data transformation"; Annotation = "Data transformation"; X = 560;  Y = 216; W = 272; H = 376 },
-            @{ ToolID = 18; Child1 = 16; Child2 = 17; Caption = "Data output";         Annotation = "Data output";         X = 1088; Y = 216; W = 168; H = 376 }
+            @{ ToolID = 4;  Child1 = 5;  Child2 = 6;  Caption = "Data input";          Annotation = "Data ingestion";      X = 56;   Y = 216; W = 176; H = 376 },
+            @{ ToolID = 9;  Child1 = 7;  Child2 = 8;  Caption = "Data preparation";    Annotation = "Data preparation";    X = 244;  Y = 216; W = 300; H = 376 },
+            @{ ToolID = 12; Child1 = 10; Child2 = 11; Caption = "Data formatting";     Annotation = "Data formatting";     X = 852;  Y = 216; W = 216; H = 376 },
+            @{ ToolID = 15; Child1 = 13; Child2 = 14; Caption = "Data transformation"; Annotation = "Data transformation"; X = 556;  Y = 216; W = 284; H = 376 },
+            @{ ToolID = 18; Child1 = 16; Child2 = 17; Caption = "Data output";         Annotation = "Data output";         X = 1080; Y = 216; W = 176; H = 376 }
         )
     } else {
         $n = $Stages.Count
-        $gutter = 24
+        $gutter = 12
         $totalGutter = $gutter * ($n - 1)
         $availW = 1200 - $totalGutter
-        $baseW = [int]([Math]::Floor(($availW / $n) / 8.0) * 8)
+        $baseW = [int]([Math]::Floor(($availW / $n) / 4.0) * 4)
         $remW = $availW - ($baseW * $n)
         $curX = 56
         $nextToolId = 4
         for ($i = 0; $i -lt $n; $i++) {
-            $extra = if ($remW -ge 8) { 8 } else { 0 }
-            if ($remW -ge 8) { $remW -= 8 }
+            $extra = if ($remW -ge 4) { 4 } else { 0 }
+            if ($remW -ge 4) { $remW -= 4 }
             $w = $baseW + $extra
             $c1 = $nextToolId + 1
             $c2 = $nextToolId + 2

@@ -71,9 +71,9 @@ python "<skill-dir>/scripts/generate_template.py" \
 | `-Description` | `--description` | `"Description"` | Default body text in Node 3 (`Body`, 9.75pt Regular `Slate #1E1E1E`) |
 | `-TemplateDescription` | `--template-description` | `"<Name> workflow template with banner"` | Gallery description in `<Properties><Template><Description>` |
 | `-Tagline` | `--tagline` | `""` (optional) | Optional brand text lockup (`alteryx \| <Tagline>`) next to the wordmark |
-| `-ClientLogoPath` | `--client-logo` | `""` (optional) | Optional transparent PNG customer logo/emblem rendered right of the `\|` divider (`alteryx \| [Logo] <Tagline>`) |
-| `-TintClientLogo` | `--tint-client-logo` | `false` (switch) | Tint non-transparent pixels of the customer logo monochrome to match the banner wordmark (`Snow` on dark, `Slate` on light) |
-| `-Stages` | `--stages` | `"Data input,Data preparation,Data transformation,Data formatting,Data output"` | Stage `ToolContainer` captions (automatically snapped to the 8px grid across `1200px` with `24px` gutters) |
+| `-ClientLogoPath` | `--client-logo` | `""` (optional) | Optional transparent PNG company logo/emblem rendered right of the `\|` divider (`alteryx \| [Logo] <Tagline>`) |
+| `-TintClientLogo` | `--tint-client-logo` | `false` (switch) | Tint non-transparent pixels of the company logo monochrome to match the banner wordmark (`Snow` on dark, `Slate` on light) |
+| `-Stages` | `--stages` | `"Data input,Data preparation,Data transformation,Data formatting,Data output"` | Stage `ToolContainer` captions (automatically snapped across `1200px` with `12px` gutters) |
 | `-ContainerBorder` | `--container-border` | `slate` (default), `ocean` | Border & caption color for `Dove #F0F0F0` stage containers (`#1E1E1E` or `#006FE5`) |
 | `-Owner` | `--owner` | Current OS username (fallback: `"Alteryx"`) | `<Properties><Template><Owner>` |
 | `-Company` | `--company` | `"Alteryx"` | `<MetaInfo><Company>` |
@@ -112,7 +112,7 @@ Every generated or edited `.yxtd` workflow template **must** follow these rules:
      - Node 1 (Banner): `x="56" y="56" width="1200" height="60"` (exact `20:1` aspect ratio matching the `1920×96` `BG_Image`).
      - Node 2 (Title): `x="56" y="128" width="1200" height="40"`.
      - Node 3 (Description): `x="56" y="176" width="1200" height="24"`.
-     - Stage `ToolContainer`s: `y="216" height="376"`, separated by `24px` (`2` grid spaces on Designer's `12px` grid / `3 × 8px`) gutters so containers never overlap, with `Margin="24"`.
+     - Stage `ToolContainer`s: `y="216" height="376"`, separated by `12px` (`1` grid space on Designer's `12px` grid) gutters so containers never overlap, with `Margin="24"`.
 
 6. **CODE Tone of Voice (`Conversational, Open, Direct, Engaging`):**
    - When writing custom `Title`, `Description`, or `ToolContainer` captions for a user's template, write clear, direct, human-centric copy with no filler.

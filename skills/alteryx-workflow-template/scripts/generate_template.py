@@ -385,25 +385,25 @@ def _build_yxtd_xml(
 
         if stages == DEFAULT_STAGES:
             stage_specs = [
-                (4, 5, 6, "Data input", "Data ingestion", 56, 216, 168, 376),
-                (9, 7, 8, "Data preparation", "Data preparation", 248, 216, 288, 376),
-                (12, 10, 11, "Data formatting", "Data formatting", 856, 216, 208, 376),
-                (15, 13, 14, "Data transformation", "Data transformation", 560, 216, 272, 376),
-                (18, 16, 17, "Data output", "Data output", 1088, 216, 168, 376),
+                (4, 5, 6, "Data input", "Data ingestion", 56, 216, 176, 376),
+                (9, 7, 8, "Data preparation", "Data preparation", 244, 216, 300, 376),
+                (12, 10, 11, "Data formatting", "Data formatting", 852, 216, 216, 376),
+                (15, 13, 14, "Data transformation", "Data transformation", 556, 216, 284, 376),
+                (18, 16, 17, "Data output", "Data output", 1080, 216, 176, 376),
             ]
         else:
             n = len(stages)
-            gutter = 24
+            gutter = 12
             avail_w = 1200 - gutter * (n - 1)
-            base_w = int(math.floor((avail_w / n) / 8.0) * 8)
+            base_w = int(math.floor((avail_w / n) / 4.0) * 4)
             rem_w = avail_w - (base_w * n)
             cur_x = 56
             next_tid = 4
             stage_specs = []
             for st_name in stages:
-                extra = 8 if rem_w >= 8 else 0
-                if rem_w >= 8:
-                    rem_w -= 8
+                extra = 4 if rem_w >= 4 else 0
+                if rem_w >= 4:
+                    rem_w -= 4
                 w = base_w + extra
                 stage_specs.append(
                     (next_tid, next_tid + 1, next_tid + 2, st_name, st_name, cur_x, 216, w, 376)
@@ -640,7 +640,7 @@ def main() -> int:
     parser.add_argument(
         "--client-logo",
         default="",
-        help="Optional path to a transparent PNG customer logo/emblem rendered next to the '|' divider.",
+        help="Optional path to a transparent PNG company logo/emblem rendered next to the '|' divider.",
     )
     parser.add_argument(
         "--tint-client-logo",

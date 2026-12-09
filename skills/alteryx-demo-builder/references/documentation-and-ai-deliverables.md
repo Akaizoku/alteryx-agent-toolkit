@@ -23,7 +23,7 @@ Standards for synthetic data generation, environment resets, AI-ready CSVs, non-
 - Anchor root relatively: `$root = Split-Path -Parent $PSScriptRoot`.
 - Perform a clean, repeatable reset in ~1 second:
   1. Restore pristine Excel client pack templates from `data/template/` into `data/output/`.
-  2. Remove generated control/exception logs, HTML5 reports, and `auto_insights/*.csv` outputs so live workflow execution visibly regenerates every deliverable.
+  2. Remove generated control/exception logs, HTML reports, and `auto_insights/*.csv` outputs so live workflow execution visibly regenerates every deliverable.
   3. Print a concise summary of restored templates and cleared outputs.
 
 ## 3. AI-Ready CSVs (`data/output/auto_insights/<Dataset>_AI_Ready.csv`)
@@ -31,13 +31,13 @@ Standards for synthetic data generation, environment resets, AI-ready CSVs, non-
 - Flat, granular, denormalized **UTF-8** CSVs with clean snake_case or business-readable column headers.
 - **ISO `YYYY-MM-DD`** dates on every date column.
 - Clear categorical segments (e.g., Fund, Legal Entity, Counterparty, Exception Status, Account Category) and additive numeric measures.
-- Totals must reconcile 100% with the Excel client pack and HTML5 executive report.
+- Totals must reconcile 100% with the Excel client pack and HTML executive report.
 
 ## 4. Non-Expert Repository `README.md`
 
 Design the root `README.md` so any executive, sales lead, or non-technical stakeholder can understand the demo in minutes:
 
-- **Plain-English Narrative:** Explain the business challenge (tailored to the client when customer-branded, or the target industry/domain when generic) and each demonstration in clear, jargon-free language using the CODE tone of voice. Emphasize **Alteryx One** platform governance, automation, and controls (combining flexibility through the **Designer** business-friendly interface with a secure production platform), and **never** mention *"end user compute"* / *"end-user compute"* / *"EUC"*.
+- **Plain-English Narrative:** Explain the business challenge (tailored to the company when company-branded, or the target industry/domain when generic) and each demonstration in clear, jargon-free language using the CODE tone of voice. Emphasize **Alteryx One** platform governance, automation, and controls (combining flexibility through the **Designer** business-friendly interface with a secure production platform), and **never** mention *"end user compute"* / *"end-user compute"* / *"EUC"*.
 - **High-Level Mermaid Process Diagrams:**
   - Include one `mermaid` `flowchart LR` diagram per use-case.
   - Quote node labels containing parentheses or special characters (e.g., `id["Bank Statement (CSV)"]`).
@@ -75,8 +75,8 @@ Write `demo.md` at the repository root as a presenter-ready runbook structured a
      - Every prompt must include **verified expected answers computed directly from the live CSV outputs** produced by the executed workflows (never estimated or fabricated numbers) plus a 1-sentence *"Why it matters"* talk track.
    - **Layer 2 — Peel Back to Governed Insights (Auto Insights, ~3–5 min):**
      - Transition talk track showing where the agent's answers come from: open the Auto Insights preset report(s) to highlight automated period-over-period variance drivers, anomaly detection, and governed metric definitions.
-   - **Layer 3 — Peel Back to Executive Deliverables (`<Suite> Demo Overview.yxmd`, HTML5 Reports & Excel Packs, ~4–6 min):**
-     - Transition from cloud AI back to the local `<Suite> Demo Overview.yxmd` executive menu (`overview.html`) and launch the interactive HTML5 executive report and formatted Excel pack to show the exact numbers reconcile 100% across AI, web, and board-pack deliverables.
+   - **Layer 3 — Peel Back to Executive Deliverables (`<Suite> Demo Overview.yxmd`, HTML Reports & Excel Packs, ~4–6 min):**
+     - Transition from cloud AI back to the local `<Suite> Demo Overview.yxmd` executive menu (`overview.html`) and launch the interactive HTML executive report and formatted Excel pack to show the exact numbers reconcile 100% across AI, web, and board-pack deliverables.
    - **Layer 4 — Peel Back to the Underlying Workflows (`<Use Case Title>.yxmd`, ~8–10 min):**
      - Walk through each use-case workflow left-to-right across the 5 branded stage containers (Inputs -> Cleansing/Standardization -> Business Logic/Reconciliation -> Exception Controls & `Message` Warnings -> Governed Outputs), proving full transparency, auditability, and zero black-box logic.
      - Include a brief **Live Proof / Repeatability Cue** (optional 1-second `Reset-DemoEnvironment.ps1` + live run) and **Depth / Objection Branches** (how to pivot deeper if a technical stakeholder asks about lineage, tolerance rules, scheduling, or governance — reinforcing **Alteryx One** governance, automation, and controls alongside Designer's business-friendly flexibility, and never framing Alteryx around *"end user compute"* / *"EUC"*).

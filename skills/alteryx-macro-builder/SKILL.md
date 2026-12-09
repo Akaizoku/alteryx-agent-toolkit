@@ -55,7 +55,7 @@ Follow **Alteryx Brand Guidelines** (via `/alteryx-workflow-template`):
    - `Data input` (left)
    - `Data processing` (center)
    - `Data output` (right)
-   - Leave at least **2 grid spaces (`24px` on Alteryx's `12px` grid)** of empty space between adjacent container outer borders (both horizontally between stage containers and vertically between `Interface` and the data stage containers, accounting for `Margin="24"` around `<ChildNodes>`) so containers never overlap.
+   - Leave at least **1 grid space (`12px` on Alteryx's `12px` grid)** of empty space between adjacent container outer borders (both horizontally between stage containers and vertically between `Interface` and the data stage containers, accounting for `Margin="24"` around `<ChildNodes>`) so containers never overlap.
 6. **Comment `TextBox` & Container-Alignment Spacer Rules**:
    - Always set `<Shape shape="3" />` (**None**) on every `TextBox` comment that contains text (Title, Description, stage notes, or inline tips).
    - When using an empty `TextBox` solely to align or size `ToolContainer`s, always set `<Shape shape="3" />` (**None**), `width="12" height="12"`, and enter a **single whitespace character** (`<Text><![CDATA[ ]]></Text>`) as its value to avoid issues with empty comment text in Alteryx Designer.

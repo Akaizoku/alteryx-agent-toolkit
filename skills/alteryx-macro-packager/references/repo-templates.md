@@ -1,6 +1,6 @@
-# Macro Repository Templates
+# Macro Package Templates
 
-Standard file templates for `alteryx-macro-packager`. Replace `<Name>`, `<Macro Name>`, `<macro-slug>`, `<Author>`, `<Year>`, `<CategoryName>`, `<Description>`, `<Version>`, `<owner>`, and `<repo>` with the target macro values.
+Standard local packaging templates for `alteryx-macro-packager`. Replace `<Name>`, `<Macro Name>`, `<Author>`, `<CategoryName>`, `<Description>`, and `<Version>` with the target macro values.
 
 ## 1. `Resources/Build-YXI.ps1`
 
@@ -60,130 +60,17 @@ Get-ChildItem -Path $Root -Filter "*.bak" -File -Recurse -Force |
   ForEach-Object { Remove-Item -LiteralPath $PSItem.FullName -Force -ErrorAction Stop }
 ```
 
-## 2. `.github/workflows/release.yml`
-
-```yaml
-name: Release YXI Package
-
-on:
-  push:
-    tags:
-      - "v*"
-
-permissions:
-  contents: write
-
-jobs:
-  release:
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: pwsh
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install PSAYX module
-        run: |
-          Install-Module -Name PSAYX -Repository PSGallery -Force -Scope CurrentUser
-
-      - name: Build YXI package
-        run: |
-          $tag = "${{ github.ref_name }}"
-          $version = $tag.TrimStart("v")
-          .\Resources\Build-YXI.ps1 -Version $version
-          $yxi = Get-ChildItem -Path . -Filter "*.yxi" | Select-Object -First 1
-          if (-not $yxi) {
-            throw "No .yxi package was generated."
-          }
-          "YXI_PATH=$($yxi.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
-
-      - name: Create or update GitHub Release with YXI
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $tag = "${{ github.ref_name }}"
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag "$env:YXI_PATH" --clobber
-          } else {
-            gh release create $tag "$env:YXI_PATH" `
-              --title "<Name> $tag" `
-              --generate-notes
-          }
-```
-
-## 3. `.gitattributes`
-
-```text
-# Auto detect text files and perform LF normalization
-* text=auto
-```
-
-## 4. `.gitignore`
-
-```text
-# Backup files
-*.bak
-
-# Test output directory
-**/Output/
-
-# YXI file
-*.yxi
-```
-
-## 5. `LICENSE` (MIT)
-
-```text
-MIT License
-
-Copyright (c) <Year> <Author>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## 6. `README.md` Skeleton
+## 2. Optional Local `README.md` Skeleton
 
 ````markdown
 # Alteryx <Name> Macro
 
 One-paragraph overview explaining what the **<Name>** macro does, the problem it solves, and where it fits in an Alteryx Designer workflow.
 
-![Macro Process](Resources/Macro.png)
-
-## Table of Contents <!-- omit in toc -->
-
-1. [Installation](#installation)
-2. [Usage](#usage)
-   1. [Configuration](#configuration)
-   2. [Example](#example)
-3. [Dependencies](#dependencies)
-
 ## Installation
 
-1. Download the latest `.yxi` package from the [Releases](https://github.com/<owner>/<repo>/releases) page.
-2. Double-click the `.yxi` file to open it with **Alteryx Designer Desktop** and follow the installer prompts.
-3. Once installed, the **<Name>** tool appears in the **<CategoryName>** tool category.
-
-![Macro Installation](Resources/Installation.png)
+1. Double-click the built `<Name>.yxi` file to open it with **Alteryx Designer Desktop** and follow the installer prompts.
+2. Once installed, the **<Name>** tool appears in the **<CategoryName>** tool category.
 
 ## Usage
 
@@ -198,18 +85,14 @@ Configure the macro under the **Parameters** tab:
 | :--- | :--- | :--- | :--- |
 | `<Parameter 1>` | `<Type>` | `<Default>` | `<Clear description>` |
 
-![Macro Configuration](Resources/Configuration.png)
-
 ### Example
 
 After installing the `.yxi`, click **Open Example** on the **<Name>** tool palette card, or open the bundled sample workflow from Alteryx Designer:
 
 **Help > Sample Workflows > Learn one tool at a time > `<CategoryName>` > `<Name> Example Workflow`**
 
-![Macro Example](Resources/Example.png)
-
 ## Dependencies
 
-- **Runtime**: None (uses native Alteryx Designer Desktop tools only — list any additional runtime dependencies if applicable).
+- **Runtime**: None (uses native Alteryx Designer Desktop tools only).
 - **Packaging**: [PSAYX](https://www.powershellgallery.com/packages/PSAYX) PowerShell module (PowerShell 7 / `pwsh`) to rebuild the `.yxi` installer via `Resources/Build-YXI.ps1`.
 ````
