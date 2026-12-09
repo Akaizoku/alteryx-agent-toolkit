@@ -1,0 +1,286 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing Git tag to package and release (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    name: Validate, Package & Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Resolve tag and version
+        id: meta
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="${EVENT_TAG:-${INPUT_TAG:-$REF_NAME}}"
+          if [[ -z "$TAG" ]]; then
+            echo "::error::Unable to resolve release tag."
+            exit 1
+          fi
+
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' must follow SemVer format vX.Y.Z (optional -prerelease)."
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+          IS_PRERELEASE="false"
+          if [[ "$VERSION" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag=$TAG version=$VERSION prerelease=$IS_PRERELEASE"
+
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Validate manifests, skills, and scripts
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import py_compile
+          import re
+          import sys
+
+          release_version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          errors = []
+
+          # 1. Validate JSON manifests and check version drift against tag
+          manifest_files = [
+              "plugin.json",
+              ".claude-plugin/plugin.json",
+              ".claude-plugin/marketplace.json",
+              ".codex-plugin/plugin.json",
+              ".agents/plugins/marketplace.json",
+          ]
+          versioned_manifests = {
+              "plugin.json",
+              ".claude-plugin/plugin.json",
+              ".codex-plugin/plugin.json",
+          }
+
+          for rel in manifest_files:
+              path = root / rel
+              if not path.is_file():
+                  errors.append(f"Missing required manifest: {rel}")
+                  continue
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"Invalid JSON in {rel}: {exc}")
+                  continue
+              if rel in versioned_manifests:
+                  committed = data.get("version")
+                  if committed != release_version:
+                      print(
+                          f"::warning file={rel}::Committed version '{committed}' differs from tag version "
+                          f"'{release_version}'. The release ZIP will be stamped with '{release_version}'."
+                      )
+
+          # 2. Validate every skill has SKILL.md with valid frontmatter
+          skills_dir = root / "skills"
+          if not skills_dir.is_dir():
+              errors.append("Missing skills/ directory.")
+          else:
+              skill_dirs = sorted(p for p in skills_dir.iterdir() if p.is_dir())
+              if not skill_dirs:
+                  errors.append("No skill directories found under skills/.")
+              for sdir in skill_dirs:
+                  skill_md = sdir / "SKILL.md"
+                  if not skill_md.is_file():
+                      errors.append(f"Missing {skill_md}")
+                      continue
+                  text = skill_md.read_text(encoding="utf-8")
+                  fm_match = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.DOTALL)
+                  if not fm_match:
+                      errors.append(f"Missing YAML frontmatter in {skill_md}")
+                      continue
+                  fm = fm_match.group(1)
+                  name_match = re.search(r"^name:\s*(.+?)\s*$", fm, re.MULTILINE)
+                  desc_match = re.search(r"^description:\s*(.+?)\s*$", fm, re.MULTILINE)
+                  if not name_match:
+                      errors.append(f"Missing 'name' in frontmatter of {skill_md}")
+                  else:
+                      declared_name = name_match.group(1).strip().strip("'\"")
+                      if declared_name != sdir.name:
+                          errors.append(
+                              f"Skill name mismatch in {skill_md}: '{declared_name}' != directory '{sdir.name}'"
+                          )
+                  if not desc_match:
+                      errors.append(f"Missing 'description' in frontmatter of {skill_md}")
+
+          # 3. Syntax-check Python helper scripts
+          for py_file in sorted(skills_dir.rglob("*.py")):
+              try:
+                  py_compile.compile(str(py_file), doraise=True)
+              except py_compile.PyCompileError as exc:
+                  errors.append(f"Python syntax error in {py_file}: {exc}")
+
+          if errors:
+              for err in errors:
+                  print(f"::error::{err}")
+              sys.exit(1)
+
+          print("All manifests, skills, and scripts validated successfully.")
+          PY
+
+      - name: Build version-stamped plugin bundle and per-skill ZIPs
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import re
+          import shutil
+          import zipfile
+
+          tag = os.environ["RELEASE_TAG"]
+          version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          stage = pathlib.Path("build/alteryx-agent-toolkit")
+          dist = pathlib.Path("dist")
+
+          if stage.exists():
+              shutil.rmtree(stage)
+          if dist.exists():
+              shutil.rmtree(dist)
+          stage.mkdir(parents=True)
+          dist.mkdir(parents=True)
+
+          # Copy only distributable plugin files (exclude docs/, .github/, .git/, AGENTS.md, GEMINI.md)
+          include_items = [
+              ".agents",
+              ".claude-plugin",
+              ".codex-plugin",
+              "assets",
+              "skills",
+              "LICENSE",
+              "README.md",
+              "plugin.json",
+          ]
+          for item in include_items:
+              src = root / item
+              dst = stage / item
+              if src.is_dir():
+                  shutil.copytree(src, dst)
+              elif src.is_file():
+                  shutil.copy2(src, dst)
+
+          # Stamp release version into staged manifests
+          for rel in ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+              manifest_path = stage / rel
+              data = json.loads(manifest_path.read_text(encoding="utf-8"))
+              data["version"] = version
+              manifest_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          # Stamp version badge in staged README.md
+          readme_path = stage / "README.md"
+          if readme_path.is_file():
+              badge_version = version.replace("-", "--")
+              readme_text = readme_path.read_text(encoding="utf-8")
+              updated = re.sub(
+                  r"(img\.shields\.io/badge/version-)[^-]+(-[0-9A-Fa-f]+)",
+                  rf"\g<1>{badge_version}\g<2>",
+                  readme_text,
+              )
+              readme_path.write_text(updated, encoding="utf-8")
+
+          def write_zip(source_dir: pathlib.Path, zip_path: pathlib.Path, arc_prefix: str) -> None:
+              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                  for file_path in sorted(source_dir.rglob("*")):
+                      if file_path.is_file():
+                          rel_path = file_path.relative_to(source_dir).as_posix()
+                          zf.write(file_path, f"{arc_prefix}/{rel_path}")
+
+          # 1. Full plugin bundle ZIP
+          bundle_zip = dist / f"alteryx-agent-toolkit-{tag}.zip"
+          write_zip(stage, bundle_zip, "alteryx-agent-toolkit")
+
+          # 2. Individual skill ZIPs (rooted at <skill-name>/SKILL.md for Claude UI upload & direct extraction)
+          skill_zips = []
+          for skill_dir in sorted((stage / "skills").iterdir()):
+              if skill_dir.is_dir():
+                  skill_zip = dist / f"{skill_dir.name}-{tag}.zip"
+                  write_zip(skill_dir, skill_zip, skill_dir.name)
+                  skill_zips.append(skill_zip)
+
+          # 3. SHA256SUMS.txt
+          checksum_lines = []
+          for artifact in sorted(dist.glob("*.zip")):
+              digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+              checksum_lines.append(f"{digest}  {artifact.name}")
+          (dist / "SHA256SUMS.txt").write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
+
+          print(f"Built {bundle_zip.name} + {len(skill_zips)} skill ZIPs + SHA256SUMS.txt")
+          PY
+          ls -lh dist/
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; uploading assets without overwriting manual release notes."
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            echo "Creating GitHub Release $RELEASE_TAG..."
+            {
+              echo "### Installation & Downloads"
+              echo ""
+              echo "* **Git / CLI (recommended):** Install directly from the repository using \`agy plugin install\`, \`claude plugin\`, \`codex plugin\`, or \`npx skills add\` (see the [README](https://github.com/${GITHUB_REPOSITORY}#installation))."
+              echo "* **Full Plugin Bundle:** Download \`alteryx-agent-toolkit-${RELEASE_TAG}.zip\` for offline or manual plugin installation."
+              echo "* **Individual Skills:** Each \`<skill-name>-${RELEASE_TAG}.zip\` is rooted at \`<skill-name>/SKILL.md\` for direct upload in Claude.ai / Claude Desktop or manual extraction into a \`skills/\` directory."
+              echo "  * *Note:* \`alteryx-demo-builder\` builds on \`alteryx-workflow-builder\` and \`alteryx-brand-guidelines\` — install those companion skills alongside it (or use the full bundle)."
+              echo ""
+              echo "---"
+            } > /tmp/release-notes.md
+
+            PRERELEASE_FLAG=""
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              PRERELEASE_FLAG="--prerelease"
+            fi
+
+            gh release create "$RELEASE_TAG" dist/* \
+              --title "Alteryx Agent Toolkit $RELEASE_TAG" \
+              --notes-file /tmp/release-notes.md \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi
