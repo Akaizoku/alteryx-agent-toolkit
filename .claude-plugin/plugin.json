@@ -1,0 +1,10 @@
+{
+  "name": "alteryx-agent-toolkit",
+  "description": "Companion toolkit to the official Alteryx skills/plugin (alteryx/skills) and Alteryx MCP server. Leverages official Alteryx skills and MCP toolsets to build executive-ready, portable demonstration suites, standalone .yxmc macros, distributable .yxi macro and Platform SDK v2 tool installers, branded .yxtd workflow templates, and Alteryx Brand-compliant visual and written assets.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Florian CARRIER",
+    "url": "https://github.com/Akaizoku/alteryx-agent-toolkit"
+  },
+  "homepage": "https://github.com/Akaizoku/alteryx-agent-toolkit"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "alteryx-agent-toolkit",
+  "interface": {
+    "displayName": "Alteryx Agent Toolkit"
+  },
+  "plugins": [
+    {
+      "name": "alteryx-agent-toolkit",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "NONE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

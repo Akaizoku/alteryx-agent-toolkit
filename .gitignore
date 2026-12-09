@@ -1,0 +1,26 @@
+# Local agent workspace instructions (not for public distribution)
+AGENTS.md
+GEMINI.md
+
+# OS & File Explorer metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE directories
+.vscode/
+.idea/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node / npm
+node_modules/
+.npm-cache/
+
+# Alteryx temporary & backup files
+*.bak
+*.yxi
